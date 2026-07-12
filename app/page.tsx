@@ -331,7 +331,7 @@ export default function Home() {
 
           <div className="mt-10 flex flex-wrap justify-center gap-4">
             <a
-              href="https://web3kerala.com"
+              href="https://linktr.ee/w3kerala"
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-full bg-[#f0a010] px-6 py-3 text-base font-semibold text-black shadow-lg shadow-[#f0a010]/30 transition-all hover:bg-[#ffb733]"
