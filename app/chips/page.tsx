@@ -59,12 +59,13 @@ export default function ChipsPage() {
             Plus, are you ready for a quick challenge? Complete the brainrot timer
             challenge, then post the video on X tagging{" "}
             <a
-              href="https://x.com/web3kerala"
+              href="https://x.com/web3_kerala"
               target="_blank"
               rel="noopener noreferrer"
               className="font-semibold text-[#f0a010] underline underline-offset-4 transition-colors hover:text-black"
             >
-              @web3kerala
+              @Web3_kerala
+
             </a>
             . Whoever clocks the highest will get a special award and cash prize on
             conference day. 🏆😉
