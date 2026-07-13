@@ -191,7 +191,7 @@ function SiteAudio({
 
   return (
     <>
-      <audio ref={audioRef} src="/assets/appadipodu.mp3" loop preload="auto" />
+      <audio ref={audioRef} src="/assets/Appadipodupodu-audio.mp3" loop preload="auto" />
       <audio ref={faahRef} src="/assets/faah.mp3" preload="auto" />
 
       {/* Pure-black parental-advisory gate. Fades + blurs away (content zooms out)
@@ -286,7 +286,7 @@ export default function Home() {
       <section className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 py-16 text-center">
         <video
           className="absolute inset-0 h-full w-full object-cover"
-          src="/assets/laura_video.mp4"
+          src="/assets/Appadipodupodu-video.mp4"
           autoPlay
           muted
           loop
@@ -352,3 +352,4 @@ export default function Home() {
     </main>
   );
 }
+
