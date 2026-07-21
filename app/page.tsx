@@ -4,6 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import WaitlistModal from "./waitlist-modal";
+import {
+  HOME_VERSIONS,
+  DEFAULT_VERSION_ID,
+  getVersion,
+  type HomeVersion,
+} from "./home-versions";
 
 const GOLD = "#f0a010";
 
@@ -130,13 +136,19 @@ function ChipsBait() {
 function SiteAudio({
   phase,
   onEnter,
+  activeVersion,
 }: {
   phase: Phase;
   onEnter: () => void;
+  activeVersion: HomeVersion;
 }) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const faahRef = useRef<HTMLAudioElement>(null);
   const [audible, setAudible] = useState(false);
+  // becomes true once the visitor clicks through the gate (soundtrack allowed
+  // to play). Used to keep silence until entry AND to resume the track when the
+  // visitor swaps to a different remix version.
+  const startedRef = useRef(false);
 
   // Keep the mute-button icon in sync and start buffering the soundtrack early —
   // but DON'T play it yet. It plays exactly once, when the home screen lands.
@@ -150,6 +162,18 @@ function SiteAudio({
     evs.forEach((e) => audio.addEventListener(e, sync));
     return () => evs.forEach((e) => audio.removeEventListener(e, sync));
   }, []);
+
+  // When the visitor switches remix version, the <audio src> below changes.
+  // Reload the new track and resume from the top — but ONLY after entry, so the
+  // gate stays silent. Mute/volume are element properties that persist across
+  // the src change, so the current mute state is preserved automatically.
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio || !startedRef.current) return;
+    audio.load();
+    audio.currentTime = 0;
+    audio.play().catch(() => {});
+  }, [activeVersion.audio]);
 
   const toggle = () => {
     const audio = audioRef.current;
@@ -167,6 +191,7 @@ function SiteAudio({
   // Splash CTA: fire the "faah" AND start the soundtrack fading in immediately
   // (slow ~4s ramp, so there's no silent gap), then kick off the transition.
   const handleSplashClick = () => {
+    startedRef.current = true;
     const faah = faahRef.current;
     if (faah) {
       faah.currentTime = 0;
@@ -192,7 +217,7 @@ function SiteAudio({
 
   return (
     <>
-      <audio ref={audioRef} src="/assets/Appadipodupodu-audio.mp3" loop preload="auto" />
+      <audio ref={audioRef} src={activeVersion.audio} loop preload="auto" />
       <audio ref={faahRef} src="/assets/faah.mp3" preload="auto" />
 
       {/* Pure-black parental-advisory gate. Fades + blurs away (content zooms out)
@@ -266,10 +291,142 @@ function SiteAudio({
   );
 }
 
+function PlayIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className="h-3 w-3" aria-hidden="true">
+      <path d="M8 5v14l11-7z" />
+    </svg>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-3.5 w-3.5"
+      aria-hidden="true"
+    >
+      <path d="M20 6 9 17l-5-5" />
+    </svg>
+  );
+}
+
+// Home-screen version switcher — a left-side control that lets visitors watch
+// community "remix" versions of the background video + soundtrack. It renders
+// ONLY a text list (no video previews), so opening it loads nothing heavy;
+// picking a version swaps the single active <video>/<audio> in the parent.
+function VersionSwitcher({
+  versions,
+  activeId,
+  onSelect,
+}: {
+  versions: HomeVersion[];
+  activeId: string;
+  onSelect: (id: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const active = versions.find((v) => v.id === activeId) ?? versions[0];
+
+  return (
+    <div className="animate-fade-in fixed left-4 top-4 z-[9999] flex flex-col items-start gap-3">
+      {/* Challenge invite button — sits top-left so it's the first thing seen */}
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-label="Home screen challenge — pick a version"
+        className="group flex items-center gap-2.5 rounded-full border border-[#f0a010]/40 bg-black/50 py-2 pl-2 pr-4 text-left text-white/90 shadow-lg backdrop-blur-md transition-all hover:border-[#f0a010]/70 hover:bg-black/70"
+      >
+        <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#f0a010] text-base text-black">
+          🏆
+          {/* pulsing dot to draw the eye to the challenge */}
+          <span className="absolute -right-0.5 -top-0.5 flex h-2.5 w-2.5">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#ffb733] opacity-75" />
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#ffb733]" />
+          </span>
+        </span>
+        <span className="flex flex-col leading-tight">
+          <span className="text-xs font-semibold text-[#f0a010] md:text-sm">
+            Participate in the challenge?
+          </span>
+          <span className="text-[10px] text-white/55">
+            ▶ now playing: {active.name}
+          </span>
+        </span>
+      </button>
+
+      {open && (
+        <div className="w-64 max-h-[60vh] overflow-y-auto rounded-2xl border border-white/15 bg-black/75 p-2 shadow-2xl backdrop-blur-md">
+          <p className="px-3 pt-2 text-[10px] uppercase tracking-[0.3em] text-[#f0a010]">
+            Home screen challenge
+          </p>
+          <p className="px-3 pb-2 pt-1 text-[11px] leading-relaxed text-white/55">
+            People PR their own remix of this home screen. Pick one to watch it —
+            or make your own.
+          </p>
+          <ul className="flex flex-col gap-1">
+            {versions.map((v) => {
+              const isActive = v.id === activeId;
+              return (
+                <li key={v.id}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSelect(v.id);
+                      setOpen(false);
+                    }}
+                    aria-current={isActive}
+                    className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors ${
+                      isActive ? "bg-[#f0a010]/20" : "hover:bg-white/10"
+                    }`}
+                  >
+                    <span
+                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
+                        isActive
+                          ? "bg-[#f0a010] text-black"
+                          : "bg-white/10 text-white/80"
+                      }`}
+                    >
+                      {isActive ? <CheckIcon /> : <PlayIcon />}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-semibold text-white">
+                        {v.name}
+                      </span>
+                      <span className="block truncate text-xs text-white/50">
+                        {v.author}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          <a
+            href="https://github.com/nikhil-pn/ethkochi#-remix-the-home-screen-contributor-guide"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-1 block rounded-xl px-3 py-2 text-[11px] font-medium text-[#f0a010] transition-colors hover:bg-white/10"
+          >
+            + Make your own remix (PR it) →
+          </a>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function Home() {
   const [phase, setPhase] = useState<Phase>("splash");
   const [enteredAt, setEnteredAt] = useState<number | null>(null);
   const [waitlistOpen, setWaitlistOpen] = useState(false);
+  const [versionId, setVersionId] = useState(DEFAULT_VERSION_ID);
+  const activeVersion = getVersion(versionId);
 
   const handleEnter = () => {
     if (phase !== "splash") return;
@@ -282,13 +439,19 @@ export default function Home() {
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-black font-sans text-white">
-      <SiteAudio phase={phase} onEnter={handleEnter} />
+      <SiteAudio
+        phase={phase}
+        onEnter={handleEnter}
+        activeVersion={activeVersion}
+      />
 
-      {/* Hero — vivid video with floating content */}
+      {/* Hero — vivid video with floating content. `key` forces a clean remount
+          when the visitor switches versions, so only one video ever decodes. */}
       <section className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 py-16 text-center">
         <video
+          key={activeVersion.id}
           className="absolute inset-0 h-full w-full object-cover"
-          src="/assets/Appadipodupodu-video.mp4"
+          src={activeVersion.video}
           autoPlay
           muted
           loop
@@ -388,6 +551,15 @@ export default function Home() {
           </nav>
         </div>
       </section>
+
+      {/* Remix version switcher — left side, appears once inside the home screen */}
+      {phase === "home" && (
+        <VersionSwitcher
+          versions={HOME_VERSIONS}
+          activeId={versionId}
+          onSelect={setVersionId}
+        />
+      )}
 
       <WaitlistModal open={waitlistOpen} onClose={() => setWaitlistOpen(false)} />
     </main>
