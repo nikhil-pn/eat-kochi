@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import WaitlistModal from "./waitlist-modal";
 
 const GOLD = "#f0a010";
 
@@ -268,6 +269,7 @@ function SiteAudio({
 export default function Home() {
   const [phase, setPhase] = useState<Phase>("splash");
   const [enteredAt, setEnteredAt] = useState<number | null>(null);
+  const [waitlistOpen, setWaitlistOpen] = useState(false);
 
   const handleEnter = () => {
     if (phase !== "splash") return;
@@ -329,26 +331,65 @@ export default function Home() {
             <TimeWasted since={enteredAt} />
           </div>
 
+          {/* Primary CTAs — the two registrations */}
           <div className="mt-10 flex flex-wrap justify-center gap-4">
             <a
-              href="https://linktr.ee/w3kerala"
+              href="https://ethkochi.devfolio.co"
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-full bg-[#f0a010] px-6 py-3 text-base font-semibold text-black shadow-lg shadow-[#f0a010]/30 transition-all hover:bg-[#ffb733]"
             >
-              web3kerala
+              Hackathon Registration
             </a>
             <a
-              href="https://devcon.org"
+              href="https://makemypass.com/event/ethkochi"
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-full border border-[#f0a010]/40 bg-[#f0a010]/10 px-6 py-3 text-base font-semibold text-[#f0a010] backdrop-blur-sm transition-all hover:bg-[#f0a010]/20"
             >
-              Devcon
+              Conference Registration
             </a>
           </div>
+
+          {/* Secondary nav — About + the pages, plus the organizer link & waitlist */}
+          <nav className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm text-white/70 drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
+            <Link href="/about" className="font-medium transition-colors hover:text-[#f0a010]">
+              About
+            </Link>
+            <span className="text-white/25">·</span>
+            <Link href="/speakers" className="font-medium transition-colors hover:text-[#f0a010]">
+              Speakers
+            </Link>
+            <span className="text-white/25">·</span>
+            <Link href="/sponsors" className="font-medium transition-colors hover:text-[#f0a010]">
+              Sponsors
+            </Link>
+            <span className="text-white/25">·</span>
+            <Link href="/partners" className="font-medium transition-colors hover:text-[#f0a010]">
+              Partners
+            </Link>
+            <span className="text-white/25">·</span>
+            <a
+              href="https://linktr.ee/w3kerala"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium transition-colors hover:text-[#f0a010]"
+            >
+              web3kerala
+            </a>
+            <span className="text-white/25">·</span>
+            <button
+              type="button"
+              onClick={() => setWaitlistOpen(true)}
+              className="font-medium transition-colors hover:text-[#f0a010]"
+            >
+              Join waitlist
+            </button>
+          </nav>
         </div>
       </section>
+
+      <WaitlistModal open={waitlistOpen} onClose={() => setWaitlistOpen(false)} />
     </main>
   );
 }
