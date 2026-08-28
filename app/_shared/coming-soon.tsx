@@ -46,14 +46,6 @@ export default function ComingSoon({
           {/* Registration CTAs */}
           <div className="mt-8 flex flex-wrap gap-4">
             <a
-              href="https://ethkochi.devfolio.co"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-full bg-[#f0a010] px-6 py-3 text-sm font-semibold text-black shadow-lg shadow-[#f0a010]/30 transition-all hover:bg-[#ffb733]"
-            >
-              Hackathon Registration
-            </a>
-            <a
               href="https://makemypass.com/event/ethkochi"
               target="_blank"
               rel="noopener noreferrer"
