@@ -50,6 +50,13 @@ export const HOME_VERSIONS: HomeVersion[] = [
     video: "/assets/Appadipodupodu-video.mp4",
     audio: "/assets/Appadipodupodu-audio.mp3",
   },
+  {
+    id: "brrbrr-patapim",
+    name: "BrrBrr Patapim",
+    author: "@GhostInHex-x86",
+    video: "/assets/patapim-video.mp4",
+    audio: "/assets/patapim-audio.mp3",
+  },
   // ── append new remix versions below (keep the OG first) ──
 ];
 
